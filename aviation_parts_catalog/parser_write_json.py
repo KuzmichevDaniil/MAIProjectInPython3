@@ -2,23 +2,20 @@ from aviation_parts_catalog.errors import (
   CorruptedFile,
   UnsupportedFormatVersion,
   VersionFormatIsMissing,
-  DetailsMissing,
   FileNotFound,
 )
 
-from aviation_parts_catalog.catalog import Catalog
-from aviation_parts_catalog.models import AviationPart
-
-import json 
+import json
 
 def read_json(file):
-  with file.open(mode='r', encoding='utf-8') as fl:
-    try:
-      data = json.load(fl)
-    except FileNotFoundError as err:
-      raise FileNotFound
-    except json.JSONDecodeError:
-      raise CorruptedFile(file)
+  try:
+    with file.open(mode='r', encoding='utf-8') as fl:
+      try:
+        data = json.load(fl)
+      except json.JSONDecodeError:
+        raise CorruptedFile(file)
+  except FileNotFoundError:
+    raise FileNotFound(file)
   
   if not isinstance(data, dict):
     raise CorruptedFile(file)
@@ -30,19 +27,27 @@ def read_json(file):
     if version != 1 or not (type(version) is int):
       raise UnsupportedFormatVersion
       
-  if "items" not in data:
-    raise DetailsMissing
+  if "avia_parts" not in data:
+    raise CorruptedFile(file)
   else:
-    items = data["items"]
-    if not isinstance(items, dict):
+    items = data["avia_parts"]
+    if not isinstance(items, list):
       raise CorruptedFile(file)
     else:
       for aviation_part in items:
         yield aviation_part
-
-def catalog_loader(aviation_part):
-  catalog = Catalog()
+    
+def json_write(catalog, file_name):
+  data = {
+    'format_version': 1,
+    'avia_parts': [{
+      "id": part.id,
+      "name": part.name,
+      "category": part.category,
+      "year": part.year,
+      "material": part.material,
+      "mass_g": part.mass_g,
+    } for part in catalog]}
   
-  for part_data in aviation_part:
-    part = AviationPart(**part_data)
-    #catalog.add(part)
+  with open(file_name, 'w', encoding='utf-8') as file:
+    json.dump(data, file, indent=4, ensure_ascii=False)

@@ -10,7 +10,7 @@ from aviation_parts_catalog.errors import (
 
 import datetime
 
-@dataclass
+@dataclass(frozen=True)
 class AviationPart:
   id: str
   name: str

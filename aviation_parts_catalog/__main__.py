@@ -1,9 +1,10 @@
 import argparse
 from pathlib import Path
-from aviation_parts_catalog.parser_write_json import read_json, catalog_loader
+from aviation_parts_catalog.parser_write_json import read_json, json_write
 from aviation_parts_catalog.errors import CatalogError
 from aviation_parts_catalog.models import AviationPart
 from aviation_parts_catalog.catalog import Catalog
+from aviation_parts_catalog.errors import ObjectNotFound
 
 import sys
 def main():
@@ -40,31 +41,72 @@ def main():
   
   args = parser.parse_args()
   
+  file_json = Path('aviapart.json')
   catalog = Catalog()
+  if file_json.exists():
+    for avia_part in read_json(file_json):
+      part = AviationPart(**avia_part)
+      catalog.add(part)
   
-  if args.command == 'addparts':
-    try:
-      file = args.JSON
-      catalog_loader(read_json(file))
-    except CatalogError as err:
-      print(err, file=sys.stderr)
-      sys.exit(1)
+  try:
+    if args.command == 'addparts':
+        aviation_parts = read_json(args.JSON)
+        for avaia_part in aviation_parts:
+          part = AviationPart(**avaia_part)
+          catalog.add(part)
+        json_write(catalog, file_json)
+    
+    elif args.command == 'addpart':
+      part = AviationPart(
+        args.ID_part,
+        args.name,
+        args.category,
+        args.year,
+        args.material,
+        args.massg
+      )
+      
+      catalog.add(part)
+      json_write(catalog, file_json)
+      
+    elif args.command == 'getpart':
+      id_part = args.ID_part
+      print(catalog.get(id_part))
+      
+    elif args.command == 'removepart':
+      id_part = args.ID_part
+      catalog.remove(id_part)
+      json_write(catalog, file_json)
+      print(f"Деталь {id_part} успешно удалена")
+      
+    elif args.command == 'findpart':
+      category_part = args.category
+      name_part = args.name
+      if category_part:
+        parts = catalog.find_by_category(category_part)
+      elif name_part:
+        parts = catalog.find_by_name(name_part)
+        
+      if parts:
+        for part in parts:
+          print(part)
+      else:
+        raise ObjectNotFound
+ 
+    elif args.command == '__len__':
+      print(catalog.__len__())
+      
+    elif args.command == '__iter__':
+      for part in catalog:
+        print(part)
+        
+    elif args.command == '__contains__':
+      id_part = args.ID_part
+      print(catalog.__contains__(id_part))
   
-  elif args.command == 'addpart':
-    part = AviationPart(
-      args.ID_part,
-      args.name,
-      args.category,
-      args.year,
-      args.material,
-      args.massg
-    )
-    
-    catalog.add(part)
-    
-  elif args.command == '__iter__':
-    print(catalog.__iter__())
-    
+  except CatalogError as err:
+    print(err, file=sys.stderr)
+    sys.exit(1)
     
 if __name__ == "__main__":
   main()

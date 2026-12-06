@@ -28,16 +28,10 @@ class Catalog:
     self.aviapart.pop(part_id)
     
   def find_by_name(self, part_name):
-    try:
-      return [part for part in self.aviapart.values() if part_name.lower() == part.name.lower()]
-    except:
-      raise ObjectNotFound
+    return [part for part in self.aviapart.values() if part_name.lower() == part.name.lower()]
     
   def find_by_category(self, part_category):
-    try:
-      return [part for part in self.aviapart.values() if part_category.lower() == part.category.lower()]
-    except:
-      raise ObjectNotFound
+    return [part for part in self.aviapart.values() if part_category.lower() == part.category.lower()]
   
   def __len__(self):
     return len(self.aviapart)
