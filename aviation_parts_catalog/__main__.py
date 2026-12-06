@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from aviation_parts_catalog.parser_write_json import read_json, json_write
+from aviation_parts_catalog.parser_write_json import read_json, json_write, catalog_load
 from aviation_parts_catalog.errors import CatalogError
 from aviation_parts_catalog.models import AviationPart
 from aviation_parts_catalog.catalog import Catalog
@@ -8,6 +8,12 @@ from aviation_parts_catalog.errors import ObjectNotFound
 
 import sys
 def main():
+  """
+  Выполняет команду для работы с каталогом деталей.
+  Читает аргументы командной строки и загружает каталог из
+  aviapart.json, если файл существует. После успешного добавления или 
+  удаления деталей сохраняет каталог в тот же файл.
+  """
   parser = argparse.ArgumentParser(prog='aviationparts_catalog')
   subparsers = parser.add_subparsers(dest = 'command', required=True)
   
@@ -43,17 +49,13 @@ def main():
   
   file_json = Path('aviapart.json')
   catalog = Catalog()
-  if file_json.exists():
-    for avia_part in read_json(file_json):
-      part = AviationPart(**avia_part)
-      catalog.add(part)
   
   try:
+    if file_json.exists():
+      catalog_load(catalog, file_json)
+    
     if args.command == 'addparts':
-        aviation_parts = read_json(args.JSON)
-        for avaia_part in aviation_parts:
-          part = AviationPart(**avaia_part)
-          catalog.add(part)
+        catalog_load(catalog, args.JSON)
         json_write(catalog, file_json)
     
     elif args.command == 'addpart':

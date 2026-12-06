@@ -3,11 +3,15 @@ from aviation_parts_catalog.errors import (
   UnsupportedFormatVersion,
   VersionFormatIsMissing,
   FileNotFound,
+  DetailsMissing
 )
 
 import json
+from aviation_parts_catalog.catalog import Catalog
+from aviation_parts_catalog.models import AviationPart
 
 def read_json(file):
+  """Читает записи о деталях из JSON"""
   try:
     with file.open(mode='r', encoding='utf-8') as fl:
       try:
@@ -28,7 +32,7 @@ def read_json(file):
       raise UnsupportedFormatVersion
       
   if "avia_parts" not in data:
-    raise CorruptedFile(file)
+    raise DetailsMissing
   else:
     items = data["avia_parts"]
     if not isinstance(items, list):
@@ -36,8 +40,26 @@ def read_json(file):
     else:
       for aviation_part in items:
         yield aviation_part
-    
+
+def catalog_load(catalog, file):
+  """Добавляет детали в каталог после проверки всего файла"""
+  catalog_copy = Catalog()
+  catalog_copy.aviapart = catalog.aviapart.copy()
+  
+  aviation_parts = read_json(file)
+  for avia_part in aviation_parts:
+    try:
+      part = AviationPart(**avia_part)
+    except TypeError:
+      raise CorruptedFile(file)
+  
+    catalog_copy.add(part)
+  
+  catalog.aviapart = catalog_copy.aviapart
+  
+
 def json_write(catalog, file_name):
+  """Сохраняет каталог в JSON"""
   data = {
     'format_version': 1,
     'avia_parts': [{
