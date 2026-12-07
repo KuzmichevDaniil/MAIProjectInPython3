@@ -1,3 +1,5 @@
+import datetime
+
 import pytest
 
 from aviation_parts_catalog.errors import (
@@ -56,7 +58,14 @@ def test_year_first():
 def test_year_second():
     """Проверяет, что год из будущего рейзится"""
     with pytest.raises(IncorrectYear):
-        AviationPart("part001", "Крепёжный кронштейн", "Крепёж", 2030, "Металл", 260)
+        AviationPart(
+            "part001",
+            "Крепёжный кронштейн",
+            "Крепёж",
+            datetime.datetime.now(tz=datetime.UTC).year + 1,
+            "Металл",
+            260,
+        )
 
 
 def test_year_third():
