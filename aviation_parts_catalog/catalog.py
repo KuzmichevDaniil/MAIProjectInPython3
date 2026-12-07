@@ -1,4 +1,5 @@
-from aviation_parts_catalog.errors import DuplicateID, ObjectNotFound
+from aviation_parts_catalog.errors import DuplicateID, InvalidPartError, ObjectNotFound
+from aviation_parts_catalog.models import AviationPart
 
 
 class Catalog:
@@ -10,6 +11,9 @@ class Catalog:
 
     def add(self, part):
         """Добавляет деталь с уникальным ID"""
+        if not isinstance(part, AviationPart):
+            raise InvalidPartError("В каталог добавляется только авиационная деталь!!!")
+
         if part.id in self.aviapart:
             raise DuplicateID(part.id)
 

@@ -61,7 +61,7 @@ def main():
     )
     catalog_contains.add_argument("ID_part", help="ID детали")
 
-    if "--help" in sys.argv[1] or "--h" in sys.argv[1]:
+    if sys.argv[1:] in (["--help"], ["-h"]):
         table_help()
         sys.exit(0)
 
@@ -104,16 +104,16 @@ def main():
         elif args.command == "findpart":
             category_part = args.category
             name_part = args.name
-            if category_part:
+            if category_part is not None:
                 parts = catalog.find_by_category(category_part)
-            elif name_part:
+            else:
                 parts = catalog.find_by_name(name_part)
 
-            if parts:
-                for part in parts:
-                    print(part)
-            else:
+            if not parts:
                 raise ObjectNotFound
+
+            for part in parts:
+                print(part)
 
         elif args.command == "__len__":
             print(catalog.__len__())
