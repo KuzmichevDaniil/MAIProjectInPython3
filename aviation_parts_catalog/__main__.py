@@ -4,6 +4,7 @@ from pathlib import Path
 
 from aviation_parts_catalog.catalog import Catalog
 from aviation_parts_catalog.errors import CatalogError, ObjectNotFound
+from aviation_parts_catalog.helper import table_help
 from aviation_parts_catalog.models import AviationPart
 from aviation_parts_catalog.parser_write_json import catalog_load, json_write
 
@@ -59,6 +60,10 @@ def main():
         "__contains__", help="Есть ли в каталоге деталь"
     )
     catalog_contains.add_argument("ID_part", help="ID детали")
+
+    if "--help" in sys.argv[1] or "--h" in sys.argv[1]:
+        table_help()
+        sys.exit(0)
 
     args = parser.parse_args()
 

@@ -1,7 +1,7 @@
 [project]
 name = "aviation_parts_catalog"
-version = "0.0"
-description = ""
+version = "0.1.0"
+description = "Каталог авиационных деталей с поиском, сохранением и загрузкой в JSON"
 readme = "README.md"
 requires-python = ">=3.13.12"
 authors = [{name = "Кузмичев Даниил"}]
